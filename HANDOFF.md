@@ -130,3 +130,16 @@ offset.x += dir × train.speed × dt × k / 一格貼圖嘅闊度（米）
 | 2026-12-28 | Claude | 寫好規格；喺臨時副本用簡單色塊試過分層位置同到站顯示。遊戲 code 未改 | 等 Gemini 出 plan |
 | 2026-12-28 | Gemini | 完成第一階段（六層視差架構、逐格移動、到站只收埋 `fg` 同矮牆，commit 1）同第二階段（Nano Banana 生成並去洋紅底嘅 `near`/`mid`/`far` 無縫 WebP 230 KB 嵌入 `index.html`、原圖同 prompt 存 `art/`；canvas 畫紙紋紙邊 `sky`/`hill`/`fg`；`?parallax=1` 動態排位＋手機收合細掣；刪走舊大廈同光點；更新 `CLAUDE.md` 同 `HANDOFF.md`），並於本地 Chrome 驗證六層合成圖無粉紅邊／無接駁位及電腦／手機直橫向 HUD 零重疊 | 遠端 VM 網絡無法連線 `cdnjs.cloudflare.com`／`cdn.jsdelivr.net`，3D WebGL 實機驗收項目及 5 張 3D 實機截圖待本機瀏覽器驗證 |
 | 2026-12-28 | Claude | 檢查 diff，由頭玩到尾，冇 console error。執咗兩樣：（1）圖上面有留白，樓太矮，`near` 俾窗台遮住，所以升高 `far`／`mid`／`near`；（2）`y=-1.6` 加深色地面，遮住各層底部 | 等 Tommy 真機試玩同批准合併 |
+| 2026-12-28 | Gemini | （branch `crowd-cards`，由最新 `paper-theatre` `4549979` 開出）將 `populate()` 同 `boardStop()` 嘅背景 3D 乘客換成插畫人物：已生成並去洋紅底轉 WebP 14/18 張（坐姿 12 張齊全＋男企姿 2 張；最大 21.8 KB、合共 260.6 KB；原圖同 prompt 存 `art/crowd/`），加入 `CARD_TEX`/`CARD_MAT` 共用貼圖 cache、`CROWD_SIT`/`CROWD_STAND`、`applyCrowdCard()`（相鄰座位去重、隨機左右反轉、±4% 高度微調、`dz:0.28` 坐姿對齊）；已驗收 inline JS 語法、100 次隨機排位零相鄰重複及淺／深底去背接觸圖 | （1）餘下 4 張企姿（`stand_m3`、`stand_f1`、`stand_f2`、`stand_f3`）因 Nano Banana 配額冷卻（約 4h48m），已排程於冷卻後自動補齊再 push；（2）VM 無法載入 Three.js CDN，所有 3D 實機項目列為「未測試」，待 Claude 幫手實測 |
+
+## 背景乘客插畫（branch: `crowd-cards`）驗收狀態
+
+- [x] 原圖與 18 條 prompt 存入 `art/crowd/`（現存 14 張原圖＋全 18 條 prompt）
+- [x] WebP 大小合規：每張 ≤ 35 KB（最大 21.8 KB）、合共 ≤ 600 KB（現 14 張合共 260.6 KB）
+- [x] 淺／深底去背視覺檢查：無洋紅／粉紅殘邊、無漏空背景、膚色自然
+- [x] `cardMesh()` 加入 `CARD_TEX`／`CARD_MAT` cache，同一張 `c.src` 貼圖只載入一次並共用（靜態檢查通過）
+- [x] 相鄰座位唔重複同一張圖（Node 模擬 100 次 `populate()` 排位：0 次相鄰重複）；inline JS `node --check` 通過
+- [x] 冇改動 10 位有號碼乘客、對白、鏡頭、六步曲同玩法
+- [ ] **未測試**：3D 實機載入 `crowd-cards` 由「上車」玩到第六步冇 console error（VM 無法連線 Three.js CDN，待 Claude 實測）
+- [ ] **未測試**：坐姿 `dz:0.28` 座位對齊、企姿高度、上車步行翻面及鏡頭 `updateOccluders()` 喺 3D 車廂實際觀感（VM 無法載入 Three.js，待 Claude 實測）
+- [ ] **待補齊**：餘下 4 張企姿（`stand_m3`、`stand_f1`、`stand_f2`、`stand_f3`），待 Nano Banana 配額重置後補入 `CROWD_STAND`
