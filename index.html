@@ -550,9 +550,9 @@ const PAPER_ART={
   const SPECS=[
     {name:'sky', c:1.00,z:30, h:30, y0:-14,opaque:true,draw:drawSky},
     {name:'hill',c:0.85,z:24, h:15, y0:-7, draw:drawHill},
-    {name:'far', c:0.70,z:18, h:11, y0:-6, art:PAPER_ART.far},
-    {name:'mid', c:0.45,z:12, h:8.5,y0:-5, art:PAPER_ART.mid},
-    {name:'near',c:0.20,z:7,  h:5.5,y0:-3.6,art:PAPER_ART.near,boost:[1.22,1.18,1.10]},
+    {name:'far', c:0.70,z:18, h:11, y0:-3.2,art:PAPER_ART.far},
+    {name:'mid', c:0.45,z:12, h:8.5,y0:-4.3,art:PAPER_ART.mid},
+    {name:'near',c:0.20,z:7,  h:5.5,y0:-2.3,art:PAPER_ART.near,boost:[1.22,1.18,1.10]},
     {name:'fg',  c:-0.35,z:3.4,h:3.2,y0:-1.6,close:true,draw:drawFg,boost:[1.22,1.18,1.10]}
   ];
   SPECS.forEach((sp,idx)=>{
@@ -587,6 +587,8 @@ const PAPER_ART={
     }
   });
 })();
+/* dark table top under the paper layers: hides their cut-off bottoms when a camera looks steeply down through a window */
+[-1,1].forEach(s=>{const g=mesh(new THREE.PlaneGeometry(120,28),new THREE.MeshBasicMaterial({color:new THREE.Color(0x0b1430).convertSRGBToLinear(),fog:false}));g.rotation.x=-Math.PI/2;g.position.set(0,-1.6,s*16.4);outside.add(g);});
 [-1,1].forEach(s=>{const w=mesh(bgeo(120,0.6,0.25),basic(0x1a2346));w.position.set(0,-0.2,s*2.3);(s<0?negSide:outside).add(w);});
 const RN=900;const rainPos=new Float32Array(RN*6);const rainSeed=[];
 for(let i=0;i<RN;i++){const s=Math.random()<.5?-1:1;rainSeed.push({x:rand(-25,25),y:rand(-5,7),z:s*rand(1.7,9),v:rand(9,13)});}
