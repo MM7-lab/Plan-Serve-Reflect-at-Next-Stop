@@ -26,7 +26,7 @@
 - 固定電影式鏡頭：`overview()`、`shotPerson()`、`setShot()`；`updateOccluders()` 會隱藏擋住鏡頭嘅乘客（身體或者頭部接近視線，或者離鏡頭 0.85m 以內）
 - 電腦橫向畫面打開右邊面板（`#insp`／`#cards`）時，用 `camera.setViewOffset` 將畫面向左移半個面板闊，被睇嘅乘客唔會俾面板遮住
 - 孕婦：`bellyTorsoGeo()` 由件衫前面推出順滑嘅肚；`drapeCoatGeo()` 係領口近乎合埋、肚位散開嘅長褸；BB 襟章喺褸邊露出一半
-- 窗外係雨夜城市（大廈、燈光 sprite、雨絲 LineSegments），到站時會滑入露天月台
+- 窗外係六層「紙劇場」視差雨夜城市（`sky`／`hill`／`fg` 用 canvas 程式畫紙紋、紙邊同層疊陰影；`far`／`mid`／`near` 用 Nano Banana 生成嘅剪紙圖去洋紅底、無縫拼接後轉成 WebP 以 data URI 嵌入 `PAPER_ART`，原圖同 prompt 放喺 `art/`），左右兩邊窗共用貼圖並以逐格累加 `offset.x`（`k = 1 - c × strength`）向 `-x` 移動（`TOUCH` 裝置自動縮至 1024×256）；非天空層用 `MeshBasicMaterial`＋`alphaTest:0.5`＋`fog:false` 避免同玻璃雨水同雨絲（`rainLines`）爭排序；到站滑入露天月台時只收埋 `-z` 前景層（`fg`）同 `z=-2.3` 矮牆，後五層留喺月台後面繼續見到；加網址參數 `?parallax=1` 會顯示老師示範用嘅視差強度滑桿（電腦跟 `#task` 高度動態排位，手機縮成細掣點擊展開）
 - 版面適用於電腦投影同手機（手機版面：`@media (max-width:760px),(max-height:500px)`，橫向手機都用；窄過 1180px 會收起左上角標題牌，避免頂部列轉行）
 - 左下角提示（`#hint`）會跟住對話框高度（`--dlg-h`）向上移，而且唔攔截點擊，唔好再放返喺 bottom:18px，否則喺 1024 闊嘅投影機會遮住對話框按鈕
 
