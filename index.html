@@ -954,7 +954,7 @@ function standAt(p,spot,face){if(spot){spot.occ=p;p.spot=spot;p.g.position.set(s
   if(p.arm==='down'&&Math.random()<.6)p.arm='strap';p.gripKey=null;}
 
 /* ---------- camera rig ---------- */
-const OVERVIEW={pos:V3(-10.35,2.12,1.02),look:V3(-2.2,0.75,-0.55)};
+const OVERVIEW={pos:V3(-10.35,2.1,0.5),look:V3(-2.2,0.75,-0.2)};
 const cam={pos:OVERVIEW.pos.clone(),look:OVERVIEW.look.clone(),tPos:OVERVIEW.pos.clone(),tLook:OVERVIEW.look.clone(),fov:baseFov(),tFov:baseFov(),follow:null,mode:'over'};
 function setShot(pos,look,fov){cam.follow=null;cam.mode='fixed';cam.tPos.copy(pos);cam.tLook.copy(look);cam.tFov=fov||baseFov();}
 function overview(){cam.follow=null;cam.mode='over';cam.tPos.copy(OVERVIEW.pos);cam.tLook.copy(OVERVIEW.look);cam.tFov=baseFov();}
@@ -1152,9 +1152,11 @@ function makeCardSet(p,set){p.cardSet={};Object.keys(set).forEach(k=>{p.cardSet[
 function pickCardSet(p){const k=p.pose==='sit'?'sit':'stand',c=p.cardSet[k];if(p.card!==c){Object.values(p.cardSet).forEach(x=>{x.visible=x===c;});p.card=c;p.cardH=c.userData.h;}}
 /* cards are flat, so one standing beside seated people would cut through their knees. Pull each card toward the camera and shrink it by the
    same ratio: it covers exactly the same pixels, but sits in front of whatever it used to intersect. Anything truly in front still hides it. */
-/* standing / walking drawings turn fully toward the camera; seated ones only turn a little (up to SEAT_TURN either side of facing the aisle) */
-const SEAT_TURN=0.4;
-function cardYaw(p,at){let a=Math.atan2(camera.position.x-at.x,camera.position.z-at.z)-p.g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));return p.pose==='sit'?clamp(a,-SEAT_TURN,SEAT_TURN):a;}
+/* standing / walking drawings turn fully toward the camera; seated ones turn part of the way, so a row filmed from its end never looks paper-thin.
+   The person being filmed, and granny (her trolley is a separate card), keep the smaller SEAT_TURN; other seated people may turn up to SEAT_TURN_WIDE */
+const SEAT_TURN=0.4,SEAT_TURN_WIDE=0.9;
+function seatTurn(p){const want=p.cards||(cam.follow&&cam.follow.p===p)?SEAT_TURN:SEAT_TURN_WIDE;p.turnLim=p.turnLim==null?want:p.turnLim+(want-p.turnLim)*0.08;return p.turnLim;}
+function cardYaw(p,at){let a=Math.atan2(camera.position.x-at.x,camera.position.z-at.z)-p.g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));if(p.pose!=='sit')return a;const t=seatTurn(p);return clamp(a,-t,t);}
 /* a drawn person walking: flip the drawing to face the direction they move on screen (c.face: which way the drawing faces, 1 = right, -1 = left) and bob a little */
 const _wm=new THREE.Vector3(),_ws=new THREE.Vector3();
 function walkCard(p,c){const base=c.userData.base;if(!base)return;
